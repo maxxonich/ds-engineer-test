@@ -39,19 +39,17 @@ def main() -> None:
 
     tr_idx, va_idx = train_test_split(df.index, test_size=0.2, random_state=args.seed)
 
-    # Final model: linear regression on the two engineered columns.
     X = build_features(raw)
     model = LinearRegression().fit(X.loc[tr_idx], y.loc[tr_idx])
     metrics = {"linear_engineered_rmse": rmse(y.loc[va_idx], model.predict(X.loc[va_idx]))}
 
-    # Baseline for comparison: boosting on every raw column, no engineering.
+    # baseline only, to show what the raw columns give without the x**2 trick
     gbm = HistGradientBoostingRegressor(random_state=args.seed)
     gbm.fit(raw.loc[tr_idx], y.loc[tr_idx])
     metrics["gbm_raw_rmse"] = rmse(y.loc[va_idx], gbm.predict(raw.loc[va_idx]))
     metrics["target_std"] = float(y.std())
 
-    # Refit the chosen model on everything before saving.
-    model.fit(X, y)
+    model.fit(X, y)  # refit on all rows
     metrics["coef"] = dict(zip(X.columns, map(float, model.coef_)))
     metrics["intercept"] = float(model.intercept_)
 
