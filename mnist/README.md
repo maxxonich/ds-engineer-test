@@ -33,6 +33,8 @@ Each model converts the shared 28x28x1 input to what it needs itself, so `DigitC
 
 ## Setup
 
+Python 3.10 or newer.
+
 ```bash
 pip install -r requirements.txt
 pytest -q
