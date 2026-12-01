@@ -21,7 +21,7 @@ python predict.py --input data/hidden_test.csv --model model.joblib --output pre
 
 `train.py` holds out 20% of the rows, prints the validation RMSE, refits on all data and saves `model.joblib` and `metrics.json`. `predict.py` writes `predictions.csv` with a single `target` column in the same row order as the input. The finished predictions for the hidden file are already in this repo.
 
-The EDA is in `eda.ipynb` (`jupyter notebook eda.ipynb`).
+The EDA is in `eda.ipynb` (`jupyter notebook eda.ipynb`). The charts are plotly, so they are interactive when the notebook is open in Jupyter.
 
 ## What the data turned out to be
 
