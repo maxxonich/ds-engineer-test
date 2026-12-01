@@ -2,6 +2,3 @@ pandas
 numpy
 scikit-learn
 joblib
-matplotlib
-nbformat
-jupyter

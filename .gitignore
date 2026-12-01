@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 regression/data/*.csv
 regression/model.joblib
+regression/metrics.json
