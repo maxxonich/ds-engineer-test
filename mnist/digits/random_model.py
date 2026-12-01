@@ -7,7 +7,7 @@ CROP = 10
 
 
 class RandomDigitClassifier(DigitClassificationInterface):
-    """Returns a random digit. Its nominal input is the 10x10 center crop."""
+    """Returns a random digit. Takes the 10x10 center crop as input."""
 
     def __init__(self, seed: int | None = None):
         self._rng = np.random.default_rng(seed)
@@ -19,6 +19,6 @@ class RandomDigitClassifier(DigitClassificationInterface):
         return image[start:start + CROP, start:start + CROP, 0]
 
     def predict(self, image: np.ndarray) -> int:
-        crop = self.center_crop(check_image(image))
-        assert crop.shape == (CROP, CROP)  # the model's real input, unused otherwise
+        # The crop is what this "model" would look at; the answer ignores it anyway.
+        self.center_crop(check_image(image))
         return int(self._rng.integers(0, 10))

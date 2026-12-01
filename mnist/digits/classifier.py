@@ -1,4 +1,4 @@
-"""DigitClassifier: one entry point for every algorithm."""
+"""DigitClassifier: picks a digit model by name."""
 import importlib
 from typing import Callable
 
@@ -17,17 +17,16 @@ _CUSTOM: dict[str, Callable[..., DigitClassificationInterface]] = {}
 
 
 def register_algorithm(name: str, factory: Callable[..., DigitClassificationInterface]) -> None:
-    """Add a new algorithm, e.g. a class that implements the interface."""
+    """Register a factory (usually a class implementing the interface) under ``name``."""
     _CUSTOM[name] = factory
 
 
 class DigitClassifier:
-    """Predicts a digit from a 28x28x1 image with the chosen algorithm.
+    """Predicts a digit from a 28x28x1 image.
 
-    ``algorithm`` is "cnn", "rf" or "rand" (or a name added with
-    ``register_algorithm``). Extra keyword arguments go to the model, for
-    example ``DigitClassifier("cnn", weights_path="cnn.pt")``.
-    Whatever the algorithm, ``predict`` takes the same image and returns an int.
+    ``algorithm`` is "cnn", "rf", "rand" or a name added with
+    ``register_algorithm``. Extra kwargs are passed to the model, e.g.
+    ``DigitClassifier("cnn", weights_path="cnn.pt")``.
     """
 
     def __init__(self, algorithm: str, **model_kwargs):

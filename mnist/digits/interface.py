@@ -7,12 +7,11 @@ IMAGE_SHAPE = (28, 28, 1)
 
 
 class DigitClassificationInterface(ABC):
-    """Base class every digit model has to implement.
+    """Base class for digit models.
 
-    A model receives a single 28x28x1 image and returns the predicted digit.
-    How the image is reshaped for the underlying model (flatten, crop, add a
-    batch dimension...) is the model's own business, so callers never need to
-    know which algorithm is behind the interface.
+    ``predict`` gets one 28x28x1 image and returns a digit. Each model reshapes
+    the image for itself (flatten, crop, add a batch dim), so the caller
+    doesn't care which one it's talking to.
     """
 
     @abstractmethod
@@ -21,7 +20,7 @@ class DigitClassificationInterface(ABC):
 
 
 def check_image(image: np.ndarray) -> np.ndarray:
-    """Validate the input shape and return it as a float array."""
+    """Check the shape and cast to float32."""
     image = np.asarray(image)
     if image.shape != IMAGE_SHAPE:
         raise ValueError(f"expected an image of shape {IMAGE_SHAPE}, got {image.shape}")
