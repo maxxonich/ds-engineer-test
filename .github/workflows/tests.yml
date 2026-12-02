@@ -1,0 +1,28 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [islands, regression, mnist]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU-only torch
+        if: matrix.task != 'islands'
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install requirements
+        if: matrix.task != 'islands'
+        run: pip install -r ${{ matrix.task }}/requirements.txt
+      - run: pip install pytest ruff
+      - run: ruff check ${{ matrix.task }}
+      - run: pytest -q
+        working-directory: ${{ matrix.task }}
