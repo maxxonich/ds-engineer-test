@@ -13,7 +13,7 @@ Input format:
 from __future__ import annotations
 
 import sys
-from typing import Sequence
+from collections.abc import Sequence
 
 
 def count_islands(grid: Sequence[Sequence[int]]) -> int:
