@@ -1,59 +1,52 @@
-"""Train the regression model and save it to disk.
+"""Train the final model and save it to disk.
 
-    python train.py --train data/train.csv --model model.joblib
+    python train.py --train data/train.csv --model-out model.joblib
 
-Holds out 20% of the rows to report RMSE, compares the final model with a
-gradient boosting model on all raw columns, then refits on the full data.
+By default this trains the model chosen in analysis.ipynb with the tuned
+parameters from best_params.json. It reports 5-fold CV on the development
+part, RMSE on the untouched holdout, then refits on all rows.
+Use --algorithm to train any of the other models, including "formula".
 """
 import argparse
 import json
 
 import joblib
-import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_squared_error
-from sklearn.model_selection import train_test_split
 
-from features import build_features
+from features import SELECTED, build_features
+from models import cross_validate, load_best_params, make_model, rmse, split_holdout
 
-TARGET = "target"
-
-
-def rmse(y_true, y_pred) -> float:
-    return float(np.sqrt(mean_squared_error(y_true, y_pred)))
+ALGORITHMS = ["lightgbm_linear", "lightgbm", "xgboost", "catboost", "random_forest",
+              "extra_trees", "mlp", "formula"]
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__)
+    best = load_best_params()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--train", default="data/train.csv")
-    p.add_argument("--model", default="model.joblib")
+    p.add_argument("--model-out", default="model.joblib")
     p.add_argument("--metrics", default="metrics.json")
-    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--algorithm", choices=ALGORITHMS, default=best.get("final_model", "lightgbm_linear"))
+    p.add_argument("--no-cv", action="store_true", help="skip cross-validation")
     args = p.parse_args()
 
     df = pd.read_csv(args.train)
-    y = df[TARGET]
-    raw = df.drop(columns=TARGET)
+    dev, hold = split_holdout(df)
+    X_dev, X_hold, X_all = (build_features(d) for d in (dev, hold, df))
+    params = best.get("params", {}).get(args.algorithm)
 
-    tr_idx, va_idx = train_test_split(df.index, test_size=0.2, random_state=args.seed)
+    metrics = {"algorithm": args.algorithm, "features": SELECTED, "params": params}
+    if not args.no_cv:
+        scores, _ = cross_validate(args.algorithm, X_dev, dev["target"], params)
+        metrics["cv_rmse_mean"] = float(scores.mean())
+        metrics["cv_rmse_std"] = float(scores.std())
 
-    X = build_features(raw)
-    model = LinearRegression().fit(X.loc[tr_idx], y.loc[tr_idx])
-    metrics = {"linear_engineered_rmse": rmse(y.loc[va_idx], model.predict(X.loc[va_idx]))}
+    model = make_model(args.algorithm, params).fit(X_dev, dev["target"])
+    metrics["holdout_rmse"] = rmse(hold["target"], model.predict(X_hold))
 
-    # baseline only, to show what the raw columns give without the x**2 trick
-    gbm = HistGradientBoostingRegressor(random_state=args.seed)
-    gbm.fit(raw.loc[tr_idx], y.loc[tr_idx])
-    metrics["gbm_raw_rmse"] = rmse(y.loc[va_idx], gbm.predict(raw.loc[va_idx]))
-    metrics["target_std"] = float(y.std())
+    model = make_model(args.algorithm, params).fit(X_all, df["target"])
+    joblib.dump({"model": model, "features": SELECTED, "algorithm": args.algorithm}, args.model_out)
 
-    model.fit(X, y)  # refit on all rows
-    metrics["coef"] = dict(zip(X.columns, map(float, model.coef_)))
-    metrics["intercept"] = float(model.intercept_)
-
-    joblib.dump(model, args.model)
     with open(args.metrics, "w") as f:
         json.dump(metrics, f, indent=2)
     print(json.dumps(metrics, indent=2))
