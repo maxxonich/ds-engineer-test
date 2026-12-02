@@ -1,0 +1,37 @@
+{
+  "final_model": "lightgbm_linear",
+  "params": {
+    "lightgbm": {
+      "n_estimators": 1500,
+      "learning_rate": 0.2540724038866108,
+      "num_leaves": 27,
+      "min_child_samples": 6,
+      "reg_lambda": 0.018728043897700056
+    },
+    "lightgbm_linear": {
+      "n_estimators": 1200,
+      "learning_rate": 0.06047954985636058,
+      "num_leaves": 61,
+      "min_child_samples": 3,
+      "reg_lambda": 3.3270454789064084e-07,
+      "linear_lambda": 3.3029770428153305e-06,
+      "linear_tree": true
+    },
+    "xgboost": {
+      "n_estimators": 2300,
+      "learning_rate": 0.010607156672409104,
+      "max_depth": 10,
+      "min_child_weight": 1.1197472025449535,
+      "subsample": 0.9191988678766203,
+      "reg_lambda": 4.477752087505904e-07,
+      "max_bin": 512
+    },
+    "catboost": {
+      "iterations": 3000,
+      "learning_rate": 0.18270157407941967,
+      "depth": 5,
+      "l2_leaf_reg": 0.002449311915098893,
+      "border_count": 254
+    }
+  }
+}
