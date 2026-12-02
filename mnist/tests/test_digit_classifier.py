@@ -63,6 +63,7 @@ def test_cnn_is_deterministic():
 
 def test_cnn_loads_saved_weights(tmp_path):
     import torch
+
     from digits.cnn_model import SmallCNN
 
     net = SmallCNN()
